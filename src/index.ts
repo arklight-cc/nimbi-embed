@@ -3,3 +3,4 @@ export * from './client.ts';
 export * from './embedder.ts';
 export * from './models.ts';
 export * from './setup.ts';
+export * from './module.ts';
