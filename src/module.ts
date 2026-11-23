@@ -22,12 +22,19 @@ export class EmbedModule implements NimbiModule {
     const tts = ctx.services.has('tts') ? ctx.services.get('tts') : undefined;
     const loading = loadEmbedder(cfg, { tts, log: (m) => log.info(m) });
     this.loading = loading;
+    let loaded: TextEmbedder | null = null;
     loading.then(
-      (e) => log.info(`embeddings ready: ${e.info.name} on ${e.device} (${Math.round(e.loadMs)} ms)`),
+      (e) => {
+        loaded = e;
+        log.info(`embeddings ready: ${e.info.name} on ${e.device} (${Math.round(e.loadMs)} ms)`);
+      },
       (e: unknown) => log.warn(`embeddings are off: ${e instanceof Error ? e.message : String(e)}`),
     );
     const service: EmbedService = {
-      model: cfg.model,
+      // with the weights once loaded (q8 on CPU, fp16 on GPU give slightly different vectors)
+      get model() {
+        return loaded ? `${loaded.info.name}@${loaded.dtype}` : cfg.model;
+      },
       embed: async (texts, kind) => (await loading).embed(texts, kind),
     };
     ctx.services.provide('embed', service);
