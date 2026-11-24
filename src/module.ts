@@ -33,7 +33,8 @@ export class EmbedModule implements NimbiModule {
     const service: EmbedService = {
       // with the weights once loaded (q8 on CPU, fp16 on GPU give slightly different vectors)
       get model() {
-        return loaded ? `${loaded.info.name}@${loaded.dtype}` : cfg.model;
+        // /single: made one text at a time (2026-11-24); vectors made in batches before are of another kind, made again
+        return loaded ? `${loaded.info.name}@${loaded.dtype}/single` : cfg.model;
       },
       embed: async (texts, kind) => (await loading).embed(texts, kind),
     };

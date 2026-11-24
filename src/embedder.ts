@@ -78,8 +78,19 @@ export class Embedder {
     return new Embedder(info, tokenizer, model, 'cpu', info.dtype.cpu, performance.now() - t0, fallbackReason);
   }
 
-  /** Turns texts into vectors. kind picks the prefix (searching side or stored side). */
+  /**
+   * Turns texts into vectors. kind picks the prefix (searching side or stored side).
+   * One text at a time (decided with the owner 2026-11-24): in a batch, padding to the longest text moved the
+   * vectors of the quantized weights by up to 0.02, so the same text got a different vector depending on what it
+   * was embedded with. Alone, it is the same every time, and it was no slower (8 texts: 416 ms against 438 ms).
+   */
   async embed(texts: string[], kind: 'query' | 'doc'): Promise<Float32Array[]> {
+    const out: Float32Array[] = [];
+    for (const t of texts) out.push((await this.embedBatch([t], kind))[0]!);
+    return out;
+  }
+
+  private async embedBatch(texts: string[], kind: 'query' | 'doc'): Promise<Float32Array[]> {
     const prefix = kind === 'query' ? this.info.queryPrefix : this.info.docPrefix;
     const inputs = this.tokenizer(texts.map((t) => prefix + t), { padding: true, truncation: true, max_length: 512 });
     const out = await this.model(inputs);
