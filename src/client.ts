@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { EmbedError, type DeviceChoice } from './embedder.ts';
 import { EMBED_MODELS, type EmbedModelInfo } from './models.ts';
 import type { EmbedWorkerInit, EmbedWorkerReply, EmbedWorkerRequest } from './worker.ts';
+import { tsxExecArgv } from '@arklight/nimbi-kernel';
 
 /** The common shape of a text embedder (child process or same thread). */
 export interface TextEmbedder {
@@ -55,7 +56,7 @@ export class EmbedWorker implements TextEmbedder {
     const init: EmbedWorkerInit = { model, device: opts.device ?? 'auto', threads: opts.threads, cacheDir: opts.cacheDir };
     // advanced: pass Float32Array as is
     const child = fork(fileURLToPath(new URL('./worker.ts', import.meta.url)), [], {
-      execArgv: ['--import', 'tsx'],
+      execArgv: tsxExecArgv(),
       env: { ...process.env, [EMBED_INIT_ENV]: JSON.stringify(init) },
       serialization: 'advanced',
       stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
