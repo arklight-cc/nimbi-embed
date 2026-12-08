@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import { modelsDir } from '@arklight/nimbi-kernel';
 import { EMBED_MODELS, type EmbedModelInfo } from './models.ts';
 
 export type DeviceChoice = 'auto' | 'gpu' | 'cpu';
@@ -46,7 +46,8 @@ export class Embedder {
     } catch (e) {
       throw new EmbedError(`cannot load the embedding library. Run corepack pnpm install (${String(e)})`);
     }
-    tf.env.cacheDir = opts.cacheDir ?? join('data', 'models', 'embed');
+    // the shared models folder: a model another character fetched is used, not fetched again
+    tf.env.cacheDir = opts.cacheDir ?? modelsDir('embed');
     tf.env.allowLocalModels = false;
     const t0 = performance.now();
     const tokenizer = await tf.AutoTokenizer.from_pretrained(info.repo);

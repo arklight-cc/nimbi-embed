@@ -1,7 +1,7 @@
 /**
  * Candidate embedding models for searching memories.
  * All are ONNX and run with transformers.js (onnxruntime-node). No Python needed.
- * Downloaded from Hugging Face into data/models/embed on first use.
+ * Downloaded from Hugging Face into the shared models folder (embed/) on first use, unless it is there already.
  */
 export type Pooling = 'mean' | 'cls' | 'last';
 export type Dtype = 'fp32' | 'fp16' | 'q8';
