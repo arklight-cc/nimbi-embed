@@ -12,7 +12,6 @@ export class EmbedModule implements NimbiModule {
   readonly id = 'embed';
   readonly configSection = 'embed';
   readonly provides = ['embed'];
-  readonly needs = [];
   readonly wants = ['tts'];
   private loading: Promise<TextEmbedder> | null = null;
 
