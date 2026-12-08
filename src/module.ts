@@ -44,6 +44,8 @@ export class EmbedModule implements NimbiModule {
   async stop(): Promise<void> {
     const loading = this.loading;
     this.loading = null;
-    await loading?.then((e) => e.dispose(), () => {});
+    // not waited for: the first load downloads the model and measures for minutes; stopping (switching characters,
+    // a module that failed) must not wait for it. Let go of it once it is there
+    void loading?.then((e) => e.dispose(), () => {});
   }
 }
